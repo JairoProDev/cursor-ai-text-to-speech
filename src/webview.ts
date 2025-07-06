@@ -384,28 +384,28 @@ export function getWebviewContent(
         </style>
     </head>
     <body>
-        <h1>Cursor AI TTS Settings</h1>
+        <h1>Configuración de Cursor AI TTS</h1>
         
         <div class="settings-row">
-            <label for="voice">Voice:
-                <span style="font-size:0.9em;color:var(--vscode-descriptionForeground);">Select the voice for reading AI responses.</span>
+            <label for="voice">Voz:
+                <span style="font-size:0.9em;color:var(--vscode-descriptionForeground);">Selecciona la voz para leer las respuestas AI (se priorizan voces en español).</span>
             </label>
             <select id="voice"></select>
-            <button id="testVoice" style="font-weight:bold;background:var(--vscode-button-hoverBackground);">Test Voice</button>
-            <button id="reloadVoices">Reload Voices</button>
+            <button id="testVoice" style="font-weight:bold;background:var(--vscode-button-hoverBackground);">Probar voz</button>
+            <button id="reloadVoices">Recargar voces</button>
         </div>
-        <div id="voiceStatus">Found 0 voices</div>
+        <div id="voiceStatus">Buscando voces en español...</div>
         
         <div class="settings-row">
-            <label for="rate">Rate: <span id="rateValue">1</span>
-                <span style="font-size:0.9em;color:var(--vscode-descriptionForeground);">Adjust the speed of the speech (0.5 = slow, 2 = fast).</span>
+            <label for="rate">Velocidad: <span id="rateValue">1</span>
+                <span style="font-size:0.9em;color:var(--vscode-descriptionForeground);">Ajusta la velocidad de la voz (0.5 = lento, 2 = rápido).</span>
             </label>
             <input type="range" min="0.5" max="2" step="0.1" class="slider" id="rate" value="${initialSettings.rate}">
         </div>
         
         <div class="settings-row">
-            <label for="pitch">Pitch: <span id="pitchValue">1</span>
-                <span style="font-size:0.9em;color:var(--vscode-descriptionForeground);">Adjust the tone of the voice (0.5 = low, 2 = high).</span>
+            <label for="pitch">Tono: <span id="pitchValue">1</span>
+                <span style="font-size:0.9em;color:var(--vscode-descriptionForeground);">Ajusta el tono de la voz (0.5 = grave, 2 = agudo).</span>
             </label>
             <input type="range" min="0.5" max="2" step="0.1" class="slider" id="pitch" value="${initialSettings.pitch}">
         </div>
@@ -417,16 +417,16 @@ export function getWebviewContent(
         
         <div class="checkbox-row">
             <input type="checkbox" id="filterCodeBlocks" ${initialSettings.filterCodeBlocks ? 'checked' : ''}>
-            <label for="filterCodeBlocks">Skip code blocks when reading
-                <span style="font-size:0.9em;color:var(--vscode-descriptionForeground);">(Recommended for cleaner speech)</span>
+            <label for="filterCodeBlocks">Omitir bloques de código al leer
+                <span style="font-size:0.9em;color:var(--vscode-descriptionForeground);">(Recomendado para una lectura más natural)</span>
             </label>
         </div>
         
-        <div class="status" id="statusElement">Ready to read AI responses.</div>
+        <div class="status" id="statusElement">Listo para leer respuestas AI.</div>
         
         <div class="button-row">
-            <button id="saveSettings">Save Settings</button>
-            <button id="stopSpeech">Stop Speech</button>
+            <button id="saveSettings">Guardar configuración</button>
+            <button id="stopSpeech">Detener voz</button>
         </div>
         
         <script nonce="${nonce}">
@@ -536,7 +536,7 @@ export function getWebviewContent(
                 if (!text) return;
                 
                 // Update status
-                statusElement.textContent = 'Speaking...';
+                statusElement.textContent = 'Leyendo...';
                 
                 // If already speaking and not forced, cancel current speech
                 if (speaking && !force) {
@@ -549,8 +549,8 @@ export function getWebviewContent(
                 // Apply content filtering if enabled
                 if (filterCodeBlocks) {
                     // Replace code blocks with placeholder
-                    processedText = processedText.replace(/\`\`\`[\\s\\S]*?\`\`\`/g, 'Code block removed for speech');
-                    processedText = processedText.replace(/\`[^\`]+\`/g, 'Inline code removed');
+                    processedText = processedText.replace(/\`\`\`[\\s\\S]*?\`\`\`/g, 'Bloque de código omitido');
+                    processedText = processedText.replace(/\`[^\`]+\`/g, 'código');
                 }
                 
                 // Create speech utterance
@@ -563,6 +563,12 @@ export function getWebviewContent(
                     if (voice) {
                         utterance.voice = voice;
                     }
+                } else {
+                    // Si hay voces en español, seleccionar la primera por defecto
+                    const spanishVoices = voices.filter(v => v.lang && v.lang.startsWith('es'));
+                    if (spanishVoices.length > 0) {
+                        utterance.voice = spanishVoices[0];
+                    }
                 }
                 
                 // Set other speech parameters
@@ -573,17 +579,17 @@ export function getWebviewContent(
                 // Add event listeners
                 utterance.onstart = () => {
                     speaking = true;
-                    statusElement.textContent = 'Speaking...';
+                    statusElement.textContent = 'Leyendo...';
                 };
                 
                 utterance.onend = () => {
                     speaking = false;
-                    statusElement.textContent = 'Ready for next AI response';
+                    statusElement.textContent = 'Listo para leer respuestas AI.';
                 };
                 
                 utterance.onerror = (event) => {
                     speaking = false;
-                    statusElement.textContent = \`Speech error: \${event.error}\`;
+                    statusElement.textContent = \`Error al leer: \${event.error}\`;
                 };
                 
                 // Start speaking
@@ -614,7 +620,7 @@ export function getWebviewContent(
             stopButton.addEventListener('click', () => {
                 synth.cancel();
                 speaking = false;
-                statusElement.textContent = 'Speech stopped';
+                statusElement.textContent = 'Voz detenida';
                 vscode.postMessage({
                     command: 'stopSpeech'
                 });
@@ -641,7 +647,7 @@ export function getWebviewContent(
                     }
                 });
                 
-                statusElement.textContent = 'Settings saved';
+                statusElement.textContent = 'Configuración guardada';
             });
             
             // Handle messages from the extension
@@ -662,7 +668,7 @@ export function getWebviewContent(
                     case 'stopSpeech':
                         synth.cancel();
                         speaking = false;
-                        statusElement.textContent = 'Speech stopped by extension';
+                        statusElement.textContent = 'Voz detenida por extensión';
                         break;
                         
                     case 'updateSettings':
@@ -694,7 +700,7 @@ export function getWebviewContent(
                         
                         filterCodeBlocksCheckbox.checked = filterCodeBlocks;
                         
-                        statusElement.textContent = 'Settings updated from extension';
+                        statusElement.textContent = 'Configuración actualizada desde extensión';
                         break;
                 }
             });

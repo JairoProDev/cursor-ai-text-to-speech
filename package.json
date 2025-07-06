@@ -1,8 +1,8 @@
 {
   "name": "cursor-ai-tts",
-  "displayName": "Cursor AI TTS",
-  "description": "Text-to-Speech for Cursor AI responses",
-  "version": "0.1.0",
+  "displayName": "Cursor AI TTS (Texto a Voz)",
+  "description": "Convierte las respuestas del chat AI de Cursor en voz en español, para maximizar tu productividad.",
+  "version": "0.3.0",
   "icon": "cursor-ai-tts.webp",
   "engines": {
     "vscode": "^1.70.0"
@@ -19,74 +19,74 @@
     "commands": [
       {
         "command": "cursor-ai-tts.enable",
-        "title": "Enable Text-to-Speech for AI Responses"
+        "title": "Activar lectura en voz alta para respuestas AI"
       },
       {
         "command": "cursor-ai-tts.disable",
-        "title": "Disable Text-to-Speech for AI Responses"
+        "title": "Desactivar lectura en voz alta para respuestas AI"
       },
       {
         "command": "cursor-ai-tts.showSettings",
-        "title": "Show Text-to-Speech Settings"
+        "title": "Mostrar configuración de Texto a Voz"
       },
       {
         "command": "cursor-ai-tts.readLastResponse",
-        "title": "Read Last AI Response"
+        "title": "Leer última respuesta AI"
       },
       {
         "command": "cursor-ai-tts.aiResponseDetected",
-        "title": "AI Response Detected (Internal)"
+        "title": "Respuesta AI detectada (interno)"
       },
       {
         "command": "cursor-ai-tts.toggleAutoRead",
-        "title": "Toggle Auto-Read for AI Responses"
+        "title": "Alternar lectura automática de respuestas AI"
       },
       {
         "command": "cursor-ai-tts.injectChatObserver",
-        "title": "Manually Inject Chat Observer (Debug)"
+        "title": "Inyectar observador de chat (debug)"
       }
     ],
     "configuration": {
-      "title": "Cursor AI TTS",
+      "title": "Cursor AI TTS (Texto a Voz)",
       "properties": {
         "cursor-ai-tts.enabled": {
           "type": "boolean",
           "default": true,
-          "description": "Enable or disable text-to-speech for AI responses"
+          "description": "Activa o desactiva la lectura en voz alta de respuestas AI"
         },
         "cursor-ai-tts.autoRead": {
           "type": "boolean",
           "default": true,
-          "description": "Automatically read AI responses when detected"
+          "description": "Lee automáticamente las respuestas AI cuando se detectan"
         },
         "cursor-ai-tts.readClipboard": {
           "type": "boolean",
           "default": false,
-          "description": "Monitor clipboard for potential AI responses and read them"
+          "description": "Monitorea el portapapeles para posibles respuestas AI y léelas"
         },
         "cursor-ai-tts.voice": {
           "type": "string",
           "default": "",
-          "description": "Preferred voice for text-to-speech (leave empty for default)"
+          "description": "Voz preferida para la lectura en voz alta (deja vacío para la predeterminada, se prioriza español)"
         },
         "cursor-ai-tts.rate": {
           "type": "number",
           "default": 1.0,
           "minimum": 0.5,
           "maximum": 2.0,
-          "description": "Speech rate (0.5 to 2.0)"
+          "description": "Velocidad de la voz (0.5 a 2.0)"
         },
         "cursor-ai-tts.pitch": {
           "type": "number",
           "default": 1.0,
           "minimum": 0.5,
           "maximum": 2.0,
-          "description": "Speech pitch (0.5 to 2.0)"
+          "description": "Tono de la voz (0.5 a 2.0)"
         },
         "cursor-ai-tts.filterCodeBlocks": {
           "type": "boolean",
           "default": true,
-          "description": "Skip code blocks when reading AI responses"
+          "description": "Omitir bloques de código al leer respuestas AI"
         }
       }
     },
