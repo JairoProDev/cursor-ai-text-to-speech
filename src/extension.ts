@@ -204,6 +204,29 @@ export function activate(context: vscode.ExtensionContext) {
             }
         }, 5000); // Check every 5 seconds
     }
+
+    let disposable = vscode.commands.registerCommand('cursor-tts-mvp.readSelection', async () => {
+        const editor = vscode.window.activeTextEditor;
+        if (!editor) {
+            vscode.window.showInformationMessage('No hay editor activo.');
+            return;
+        }
+        const selection = editor.selection;
+        let text = editor.document.getText(selection);
+        if (!text || text.trim().length === 0) {
+            vscode.window.showInformationMessage('Selecciona el texto que deseas escuchar.');
+            return;
+        }
+        // Crear y mostrar la webview
+        const panel = vscode.window.createWebviewPanel(
+            'lectorTextoMVP',
+            'Lector de Texto',
+            vscode.ViewColumn.Beside,
+            { enableScripts: true }
+        );
+        panel.webview.html = getWebviewContent(text);
+    });
+    context.subscriptions.push(disposable);
 }
 
 // Function to create or show the TTS panel
@@ -378,4 +401,46 @@ function handleNewAIResponse(text: string) {
     } else if (!ttsPanel && ttsEnabled) {
         showInfo('Panel de TTS no disponible. Intenta habilitar la extensión.');
     }
+}
+
+function getWebviewContent(text: string): string {
+    return `<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Lector de Texto</title>
+    <style>
+        body { font-family: sans-serif; padding: 2em; background: #1e1e1e; color: #fff; }
+        #texto { margin-bottom: 2em; }
+        button { padding: 0.5em 1em; font-size: 1em; }
+    </style>
+</head>
+<body>
+    <h2>Texto seleccionado:</h2>
+    <div id="texto">${text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+    <button id="detener">Detener voz</button>
+    <script>
+        const texto = ${JSON.stringify(text)};
+        const synth = window.speechSynthesis;
+        let utter;
+        function leer() {
+            const voces = synth.getVoices();
+            const vocesES = voces.filter(v => v.lang && v.lang.startsWith('es'));
+            utter = new SpeechSynthesisUtterance(texto);
+            if (vocesES.length > 0) utter.voice = vocesES[0];
+            utter.onend = () => { };
+            synth.speak(utter);
+        }
+        document.getElementById('detener').onclick = () => {
+            synth.cancel();
+        };
+        // Esperar a que las voces estén cargadas
+        if (synth.onvoiceschanged !== undefined) {
+            synth.onvoiceschanged = leer;
+        } else {
+            leer();
+        }
+    </script>
+</body>
+</html>`;
 } 
